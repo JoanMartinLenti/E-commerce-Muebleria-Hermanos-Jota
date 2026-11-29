@@ -9,6 +9,11 @@ import Contact from './pages/Contact.jsx';
 import ProductCreate from './pages/ProductCreate.jsx';
 import ProductEdit from './pages/ProductEdit.jsx';
 import Cart from './pages/Cart.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
+import Login from './pages/Login.jsx';
+import Register from './pages/Register.jsx';
+import Profile from './pages/Profile.jsx';
+import MyOrders from './pages/MyOrders.jsx';
 
 export const App = () => {
   return (
@@ -39,6 +44,14 @@ export const App = () => {
 
           {/* 7. /admin/editar-producto/:id — Edición de producto */}
           <Route path="/admin/editar-producto/:id" element={<ProductEdit />} />
+
+          {/* 8. /login y /registro — Autenticación */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/registro" element={<Register />} />
+
+          {/* 9. /perfil y /mis-pedidos — Rutas protegidas */}
+          <Route path="/perfil" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+          <Route path="/mis-pedidos" element={<ProtectedRoute><MyOrders /></ProtectedRoute>} />
 
           {/* Redirección por defecto para rutas no existentes */}
           <Route path="*" element={<Navigate to="/" replace />} />
