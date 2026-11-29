@@ -10,23 +10,23 @@ import {
   Truck,
   ShieldCheck,
   MessageCircle,
-  Calendar,
+  ShoppingCart,
 } from 'lucide-react';
 import { getProductById, deleteProduct } from '../services/api.js';
+import { useCart } from '../context/CartContext.jsx';
 import LoadingSpinner from '../components/LoadingSpinner.jsx';
 
 export const ProductDetail = () => {
-  // 1. Extraemos el parámetro :id de la URL utilizando useParams (Requisito de la consigna)
   const { id } = useParams();
-
-  // 2. Hook useNavigate para navegación programática tras eliminar o volver
   const navigate = useNavigate();
+  const { addToCart } = useCart();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [addedNotice, setAddedNotice] = useState(false);
 
   useEffect(() => {
     const fetchDetail = async () => {
@@ -46,12 +46,16 @@ export const ProductDetail = () => {
     fetchDetail();
   }, [id]);
 
-  // Manejador para eliminar el producto
+  const handleAddToCart = () => {
+    addToCart(product, 1);
+    setAddedNotice(true);
+    setTimeout(() => setAddedNotice(false), 2500);
+  };
+
   const handleDelete = async () => {
     try {
       setIsDeleting(true);
       await deleteProduct(id);
-      // Redirección programática al catálogo tras borrar exitosamente
       navigate('/productos', { replace: true });
     } catch (err) {
       alert(`Error al eliminar: ${err.message}`);
@@ -86,7 +90,6 @@ export const ProductDetail = () => {
   return (
     <div style={{ padding: '2rem 0 5rem' }}>
       <div className="container">
-        {/* Navegación de migas de pan / Volver */}
         <div style={{ marginBottom: '1.5rem' }}>
           <Link
             to="/productos"
@@ -103,9 +106,7 @@ export const ProductDetail = () => {
           </Link>
         </div>
 
-        {/* Grilla principal de detalle */}
         <div className="detail-grid">
-          {/* Imagen de la pieza */}
           <div className="detail-gallery">
             <img
               src={product.imagen || 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1000&q=80'}
@@ -118,7 +119,6 @@ export const ProductDetail = () => {
             />
           </div>
 
-          {/* Información y especificaciones */}
           <div className="detail-info">
             <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '0.75rem' }}>
               <span className="badge badge-wood">{product.categoria}</span>
@@ -133,7 +133,6 @@ export const ProductDetail = () => {
 
             <div className="detail-price">{formattedPrice}</div>
 
-            {/* Estado de Stock */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem' }}>
               {product.stock > 5 ? (
                 <span className="badge badge-in-stock">
@@ -150,7 +149,6 @@ export const ProductDetail = () => {
               )}
             </div>
 
-            {/* Descripción */}
             <div style={{ borderTop: '1px solid var(--border-light)', paddingTop: '1.25rem', marginBottom: '1.5rem' }}>
               <h3 style={{ fontSize: '1.1rem', marginBottom: '0.5rem', color: 'var(--text-main)' }}>
                 Descripción y Características
@@ -160,7 +158,6 @@ export const ProductDetail = () => {
               </p>
             </div>
 
-            {/* Beneficios adicionales */}
             <div
               style={{
                 background: 'var(--bg-subtle)',
@@ -182,19 +179,43 @@ export const ProductDetail = () => {
               </div>
             </div>
 
-            {/* Botón de Consulta / Compra */}
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={product.stock <= 0}
+              className="btn btn-primary"
+              style={{
+                padding: '0.9rem 1.5rem',
+                fontSize: '1.05rem',
+                justifyContent: 'center',
+                marginBottom: '0.75rem',
+                width: '100%',
+              }}
+            >
+              <ShoppingCart size={20} />
+              <span>{product.stock > 0 ? 'Agregar al carrito' : 'Sin stock'}</span>
+            </button>
+
+            {addedNotice && (
+              <p style={{ color: 'var(--primary)', fontWeight: 600, fontSize: '0.9rem', marginBottom: '0.75rem' }}>
+                ✓ Agregado al carrito.{' '}
+                <Link to="/carrito" style={{ textDecoration: 'underline' }}>
+                  Ir al carrito
+                </Link>
+              </p>
+            )}
+
             <a
               href={`https://wa.me/5491145899820?text=${encodeURIComponent(`Hola Mueblería Jota, estoy interesado/a en la pieza: "${product.nombre}" (ID: ${product._id}).`)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-primary"
-              style={{ padding: '0.9rem 1.5rem', fontSize: '1.05rem', justifyContent: 'center' }}
+              className="btn btn-secondary"
+              style={{ padding: '0.9rem 1.5rem', fontSize: '1.05rem', justifyContent: 'center', width: '100%' }}
             >
               <MessageCircle size={20} />
               <span>Consultar Disponibilidad por WhatsApp</span>
             </a>
 
-            {/* Barra de Acciones Administrativas (CRUD: Editar / Eliminar) */}
             <div className="detail-admin-bar">
               <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-muted)', display: 'block', width: '100%', marginBottom: '0.5rem' }}>
                 Acciones de Gestión (CRUD):
@@ -214,7 +235,6 @@ export const ProductDetail = () => {
           </div>
         </div>
 
-        {/* Modal de confirmación para eliminar */}
         {showConfirmModal && (
           <div
             style={{
