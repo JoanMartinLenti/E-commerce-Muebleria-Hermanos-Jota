@@ -165,4 +165,27 @@ export const createOrder = async (orderData, token) => {
 
   if (!response.ok) {
     const errorDetails = data.errors ? data.errors.join(', ') : data.message;
-    throw new
+    throw new Error(errorDetails || 'Error al registrar el pedido');
+  }
+
+  return data.data;
+};
+
+/**
+ * Obtener los pedidos del usuario autenticado (GET /api/pedidos/mis-pedidos)
+ */
+export const getMyOrders = async (token) => {
+  const response = await fetch(`${BASE_URL}/pedidos/mis-pedidos`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Error al obtener tus pedidos');
+  }
+
+  return data.data;
+};
