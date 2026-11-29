@@ -8,6 +8,7 @@ import ProductDetail from './pages/ProductDetail.jsx';
 import Contact from './pages/Contact.jsx';
 import ProductCreate from './pages/ProductCreate.jsx';
 import ProductEdit from './pages/ProductEdit.jsx';
+import Cart from './pages/Cart.jsx';
 
 export const App = () => {
   return (
@@ -27,13 +28,16 @@ export const App = () => {
           {/* 3. /productos/:id — Detalle (useParams) */}
           <Route path="/productos/:id" element={<ProductDetail />} />
 
-          {/* 4. /contacto — Formulario */}
+          {/* 4. /carrito — Carrito de compras */}
+          <Route path="/carrito" element={<Cart />} />
+
+          {/* 5. /contacto — Formulario */}
           <Route path="/contacto" element={<Contact />} />
 
-          {/* 5. /admin/crear-producto — Alta de producto */}
+          {/* 6. /admin/crear-producto — Alta de producto */}
           <Route path="/admin/crear-producto" element={<ProductCreate />} />
 
-          {/* 6. /admin/editar-producto/:id — Edición de producto */}
+          {/* 7. /admin/editar-producto/:id — Edición de producto */}
           <Route path="/admin/editar-producto/:id" element={<ProductEdit />} />
 
           {/* Redirección por defecto para rutas no existentes */}
