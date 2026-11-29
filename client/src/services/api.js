@@ -147,19 +147,22 @@ export const loginUser = async ({ email, password }) => {
   return { token: data.token, user: data.user };
 };
 
+
 /**
- * Obtener los pedidos del usuario autenticado (GET /pedidos/mis-pedidos)
+ * Crear un nuevo pedido asociado al usuario autenticado (POST /api/pedidos)
  */
-export const getMyOrders = async (token) => {
-  const response = await fetch(`${BASE_URL}/pedidos/mis-pedidos`, {
-    headers: { Authorization: `Bearer ${token}` },
+export const createOrder = async (orderData, token) => {
+  const response = await fetch(`${BASE_URL}/pedidos`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(orderData),
   });
 
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.message || 'Error al obtener tus pedidos');
-  }
-
-  return data.data;
-};
+    const errorDetails = data.errors ? data.errors.join(', ') : data.message;
+    throw new

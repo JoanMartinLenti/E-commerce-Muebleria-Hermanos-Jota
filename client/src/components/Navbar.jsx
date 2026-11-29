@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Armchair, PlusCircle, Menu, X } from 'lucide-react';
+import { Armchair, PlusCircle, Menu, X, ShoppingCart } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useCart } from '../context/CartContext.jsx';
 
 export const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, isAuthenticated, logout } = useAuth();
+  const { totalItems } = useCart();
   const navigate = useNavigate();
 
   const closeMenu = () => setMobileMenuOpen(false);
@@ -23,6 +25,14 @@ export const Navbar = () => {
       <li><NavLink to="/" className={linkClass} onClick={closeMenu}>Inicio</NavLink></li>
       <li><NavLink to="/productos" className={linkClass} onClick={closeMenu}>Catálogo</NavLink></li>
       <li><NavLink to="/contacto" className={linkClass} onClick={closeMenu}>Contacto</NavLink></li>
+      <li>
+        <NavLink to="/carrito" className={linkClass} onClick={closeMenu}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+            <ShoppingCart size={18} />
+            Carrito ({totalItems})
+          </span>
+        </NavLink>
+      </li>
 
       {isAuthenticated ? (
         <>
@@ -69,7 +79,6 @@ export const Navbar = () => {
             <span>Mueblería Jota</span>
           </Link>
 
-          {/* Escritorio */}
           <nav>
             <ul className="nav-links">{renderLinks()}</ul>
           </nav>
@@ -83,7 +92,6 @@ export const Navbar = () => {
           </button>
         </div>
 
-        {/* Móvil */}
         {mobileMenuOpen && (
           <ul
             style={{
