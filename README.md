@@ -1,159 +1,147 @@
-# 🪵 Mueblería Jota — Aplicación Full Stack MERN
+# Mueblería Jota — E-commerce MERN
 
-> **Entrega Final — Sprints 5 y 6: Persistencia de Datos y CRUD Completo**  
-> Curso de Desarrollo Full Stack MERN.
+**Entrega final — Sprints 7 y 8**
+Aplicación de comercio electrónico para muebles, construida con React, Express, MongoDB y Node.js.
 
-![MERN Stack](https://img.shields.io/badge/Stack-MERN-blue?style=for-the-badge)
-![Node.js](https://img.shields.io/badge/Node.js-20+-green?style=for-the-badge&logo=node.js)
-![Express](https://img.shields.io/badge/Express-4.21-lightgrey?style=for-the-badge&logo=express)
-![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-brightgreen?style=for-the-badge&logo=mongodb)
-![React](https://img.shields.io/badge/React-18-61dafb?style=for-the-badge&logo=react)
-![Vite](https://img.shields.io/badge/Vite-5.4-purple?style=for-the-badge&logo=vite)
-![Despliegue Vercel](https://img.shields.io/badge/Frontend-Vercel-black?style=for-the-badge&logo=vercel)
-![Despliegue Render](https://img.shields.io/badge/Backend-Render-46E3B7?style=for-the-badge&logo=render)
+## Aplicación en producción
 
----
+| Servicio | URL |
+| --- | --- |
+| Tienda (Vercel) | <https://e-commerce-muebleria-hermanos-jota-sigma.vercel.app/> |
+| API: estado del servidor (Render) | <https://e-commerce-muebleria-hermanos-jota-k4m3.onrender.com/api/health> |
+| API: catálogo | <https://e-commerce-muebleria-hermanos-jota-k4m3.onrender.com/api/productos> |
 
-## 📌 1. Enlaces a los Despliegues en Producción
+El frontend usa la API de Render mediante `VITE_API_URL`. Los cambios locales se reflejan al desplegar en Vercel la rama configurada; primero deben integrarse y subirse al repositorio.
 
-Los dos componentes de la aplicación están preparados y listos para ser desplegados en la nube:
+## Funcionalidades
 
-| Servicio | Plataforma de Hosting | Enlace / URL en Producción | Estado |
-| :--- | :--- | :--- | :--- |
-| **Frontend (React SPA)** | **Vercel** | https://e-commerce-muebleria-hermanos-jota-2llr6fvnm-grupo-36.vercel.app/ | ![Vercel](https://img.shields.io/badge/Deploy-Vercel-success) |
-| **Backend (Express API)** | **Render** | https://e-commerce-muebleria-hermanos-jota-k4m3.onrender.com/ | ![Render](https://img.shields.io/badge/Deploy-Render-success) |
+- Catálogo de muebles con búsqueda, filtros y detalle de producto.
+- Operaciones CRUD de productos mediante una API REST.
+- Registro e inicio de sesión con contraseñas hasheadas con bcrypt y autenticación JWT.
+- Sesión de usuario persistida en el frontend; opciones de navegación que cambian según el estado de autenticación.
+- Rutas protegidas para el perfil y los pedidos del usuario.
+- Carrito global con React Context y persistencia local.
+- Finalización de compra protegida: el backend valida el JWT, calcula el total con los precios de la base de datos y asocia el pedido al usuario. El carrito se vacía al registrar el pedido correctamente.
 
-> 💡 **Nota para evaluación**: Si utilizas nuevos despliegues con tus cuentas de Render y Vercel, simplemente sustituye los dominios anteriores en este archivo `README.md`. El endpoint de verificación rápida del backend es:  
-> `https://<tu-backend-en-render>.onrender.com/api/health`
-
----
-
-## 📖 2. Resumen del Proyecto
-
-**Mueblería Jota** es una plataforma web completa de catálogo y administración de muebles de diseño. Transforma un catálogo estático previo en una solución web full stack real y persistente:
-- **Base de Datos en la nube (MongoDB Atlas)** conectada mediante **Mongoose**.
-- **API RESTful completa** con operaciones CRUD (`GET`, `POST`, `PUT`, `DELETE`).
-- **Frontend interactivo en React** con navegación basada en rutas dinámicas (`useParams`), formularios controlados y redirección programática (`useNavigate`).
-
----
-
-## 🗂️ 3. Estructura del Repositorio
-
-El repositorio está organizado en dos subproyectos claramente desacoplados:
+## Arquitectura
 
 ```text
-muebleria-jota/
-├── server/                    # Backend (Node.js, Express, Mongoose)
-│   ├── src/
-│   │   ├── config/db.js       # Conexión a MongoDB Atlas
-│   │   ├── controllers/       # Lógica del controlador CRUD (productController.js)
-│   │   ├── models/            # Modelo y validación Mongoose (Product.js)
-│   │   ├── routes/            # Rutas RESTful de Express (productRoutes.js)
-│   │   ├── seeds/             # Script para sembrar muebles de prueba (seedProducts.js)
-│   │   └── server.js          # Punto de entrada Express y configuración CORS
-│   ├── .env.example           # Plantilla de variables de entorno del servidor
-│   └── package.json           # Dependencias y scripts del servidor
-│
-├── client/                    # Frontend (React 18, Vite, React Router DOM)
-│   ├── src/
-│   │   ├── components/        # Navbar, Footer, ProductCard, LoadingSpinner
-│   │   ├── pages/
-│   │   │   ├── Home.jsx           # '/' - Portada y destacados
-│   │   │   ├── Catalog.jsx        # '/productos' - Catálogo con filtros y búsqueda
-│   │   │   ├── ProductDetail.jsx  # '/productos/:id' - Detalle (useParams)
-│   │   │   ├── Contact.jsx        # '/contacto' - Formulario de contacto
-│   │   │   ├── ProductCreate.jsx  # '/admin/crear-producto' - Alta (useNavigate)
-│   │   │   └── ProductEdit.jsx    # '/admin/editar-producto/:id' - Edición
-│   │   ├── services/api.js    # Conexión con la API RESTful (VITE_API_URL)
-│   │   ├── App.jsx            # Configuración de React Router DOM
-│   │   └── index.css          # Sistema de diseño y estilos responsive
-│   ├── vercel.json            # Reescribe rutas SPA en Vercel (evita error 404)
-│   ├── .env.example           # Plantilla de variable VITE_API_URL
-│   └── package.json           # Dependencias del cliente
-│
-├── Guia_Commits_GitHub_Equipo.pdf # Guía de trabajo colaborativo para los 5 integrantes
-├── GUIA_COMMITS_EQUIPO.md         # Versión markdown de la guía de commits
-└── README.md                  # Este documento
+client/
+  src/
+    components/       Navbar, Footer, ProductCard, ProtectedRoute
+    context/          AuthContext, CartContext
+    pages/            Home, Catalog, ProductDetail, Cart, Contact,
+                      Login, Register, Profile, MyOrders,
+                      ProductCreate, ProductEdit
+    services/api.js   Cliente HTTP para productos, autenticación y pedidos
+    App.jsx           Rutas de React Router
+  vercel.json         Fallback para rutas SPA
+
+server/
+  src/
+    config/db.js                Conexión a MongoDB
+    controllers/                Productos, autenticación y pedidos
+    middlewares/authMiddleware.js  Validación de JWT
+    models/                      Product, User y Order
+    routes/                      Rutas REST de productos, usuarios y pedidos
+    seeds/                       Datos iniciales de productos
+    server.js                    Express, CORS y montaje de rutas
 ```
 
----
+## Rutas del frontend
 
-## 🚀 4. Instalación y Ejecución en Local
+| Ruta | Uso |
+| --- | --- |
+| `/` | Inicio |
+| `/productos` | Catálogo |
+| `/productos/:id` | Detalle del producto |
+| `/carrito` | Carrito y finalización de compra |
+| `/contacto` | Contacto |
+| `/login` | Inicio de sesión |
+| `/registro` | Registro |
+| `/perfil` | Perfil (requiere sesión) |
+| `/mis-pedidos` | Pedidos del usuario (requiere sesión) |
+| `/admin/crear-producto` | Alta de producto |
+| `/admin/editar-producto/:id` | Edición de producto |
 
-### Prerrequisitos
-- Node.js versión 18 o superior.
-- Una base de datos MongoDB Atlas activa (o MongoDB instalado localmente).
+## API principal
 
-### Paso 1: Clonar el Repositorio
-```bash
-git clone https://github.com/<tu-usuario>/muebleria-jota.git
-cd muebleria-jota
-```
+La API usa el prefijo `/api`.
 
-### Paso 2: Iniciar el Backend
-```bash
-cd server
-npm install
-npm run seed     # (Opcional) Puebla la base de datos con muebles iniciales
-npm run dev      # Inicia el servidor con nodemon en http://localhost:5000
-```
+| Método | Endpoint | Acceso | Descripción |
+| --- | --- | --- | --- |
+| `GET` | `/health` | Público | Estado del servidor |
+| `GET` | `/productos` | Público | Catálogo; acepta filtros y búsqueda |
+| `GET` | `/productos/:id` | Público | Detalle de un producto |
+| `POST` | `/productos` | Público | Crear producto |
+| `PUT` | `/productos/:id` | Público | Actualizar producto |
+| `DELETE` | `/productos/:id` | Público | Eliminar producto |
+| `POST` | `/usuarios/registro` | Público | Registrar usuario |
+| `POST` | `/usuarios/login` | Público | Validar credenciales y emitir JWT |
+| `POST` | `/pedidos` | JWT | Crear pedido para el usuario autenticado |
+| `GET` | `/pedidos/mis-pedidos` | JWT | Listar los pedidos del usuario autenticado |
 
-### Paso 3: Iniciar el Frontend
-En otra terminal:
-```bash
-cd client
-npm install
-npm run dev      # Inicia Vite en http://localhost:5173
-```
+Las rutas de pedidos reciben `Authorization: Bearer <token>`. Para crear un pedido, enviar `items` con el ID del producto y la cantidad; se puede incluir `direccionEnvio`.
 
-Abre tu navegador en [http://localhost:5173](http://localhost:5173).
+## Ejecución local
 
----
+Requisitos: Node.js 18 o superior y una instancia de MongoDB.
 
-## 📡 5. Documentación de la API RESTful
+1. Clonar el repositorio:
 
-Ruta base: `/api/productos`
+   ```bash
+   git clone https://github.com/JoanMartinLenti/E-commerce-Muebleria-Hermanos-Jota.git
+   cd E-commerce-Muebleria-Hermanos-Jota
+   ```
 
-| Método | Endpoint | Descripción | Cuerpo de la Petición (JSON) | Códigos HTTP |
-| :--- | :--- | :--- | :--- | :--- |
-| **GET** | `/api/health` | Health Check del servidor | Ninguno | `200` |
-| **GET** | `/api/productos` | Listar catálogo (filtros: `?categoria=...`, `?buscar=...`) | Ninguno | `200`, `500` |
-| **GET** | `/api/productos/:id` | Obtener detalle de un mueble por ID | Ninguno | `200`, `400`, `404` |
-| **POST** | `/api/productos` | Crear nuevo mueble | Ver ejemplo abajo | `201`, `400`, `500` |
-| **PUT** | `/api/productos/:id` | Modificar un mueble existente | Campos a modificar | `200`, `400`, `404` |
-| **DELETE** | `/api/productos/:id` | Eliminar un mueble por ID | Ninguno | `200`, `400`, `404` |
+2. Configurar y ejecutar el backend en PowerShell:
 
-### Ejemplo de JSON para `POST /api/productos`
-```json
-{
-  "nombre": "Mesa Ratona Nórdica Paraíso",
-  "descripcion": "Mesa baja de living fabricada en madera de paraíso maciza con tapa biselada y terminación hidrolaca satinada.",
-  "precio": 78000,
-  "categoria": "Living",
-  "imagen": "https://images.unsplash.com/photo-1533090161767-e6ffed986c88?auto=format&fit=crop&w=1000&q=80",
-  "stock": 10,
-  "destacado": true
-}
-```
+   ```powershell
+   Copy-Item server\.env.example server\.env
+   Set-Location server
+   npm install
+   npm run dev
+   ```
 
----
+   Editar `server/.env` y reemplazar `MONGO_URI` y `JWT_SECRET` por valores locales válidos.
 
-## 🧭 6. Rutas del Frontend (React Router DOM)
+3. En otra terminal, configurar y ejecutar el frontend:
 
-Cumpliendo con los requisitos del Sprint 5 y 6:
-- `/`: **Inicio** — Presentación, propuesta de valor, categorías y muebles destacados.
-- `/productos`: **Catálogo** — Listado completo con buscador en tiempo real y selector de categorías.
-- `/productos/:id`: **Detalle** — Utiliza `useParams` para cargar el producto por ID y ofrece botón de consulta directa por WhatsApp, más opciones de edición y eliminación.
-- `/contacto`: **Contacto** — Formulario interactivo y controlado con validaciones y datos de la tienda.
-- `/admin/crear-producto`: **Alta de producto** — Formulario controlado completo que consume `POST /api/productos` y redirige con `useNavigate`.
-- `/admin/editar-producto/:id`: **Edición** — Carga la pieza vía `GET` y actualiza mediante `PUT`.
+   ```powershell
+   Copy-Item client\.env.example client\.env
+   Set-Location client
+   npm install
+   npm run dev
+   ```
 
----
+   El frontend local usa `http://localhost:5000/api` de forma predeterminada. Abrir <http://localhost:5173>.
 
-## 👥 7. Trabajo en Equipo y Distribución de Commits
+## Variables de entorno y despliegue
 
-1. **Integrante 1**: Inicialización del repo, estructura del backend, servidor Express y conexión MongoDB Mongoose.
-2. **Integrante 2**: Esquema Mongoose (`Product.js`), controlador CRUD completo y rutas de la API.
-3. **Integrante 3**: Configuración de React con Vite, React Router DOM, Navbar, Footer, Inicio y Contacto.
-4. **Integrante 4**: Cliente de API, Catálogo con filtros y Ficha de Detalle con `useParams`.
-5. **Integrante 5**: Vistas de administración (`ProductCreate`, `ProductEdit`), `useNavigate`, configuraciones de Vercel/Render y README.
+Los archivos `.env.example` son plantillas: no contienen credenciales válidas. Los archivos `.env` locales están ignorados por Git. No publicar secretos en el repositorio ni en el frontend.
+
+### Vercel (frontend)
+
+- Directorio raíz del proyecto: `client`.
+- Comando de build: `npm run build`.
+- Directorio de salida: `dist`.
+- Variable de Production: `VITE_API_URL=https://e-commerce-muebleria-hermanos-jota-k4m3.onrender.com/api`.
+- Volver a desplegar después de cambiar variables de entorno.
+
+### Render (backend)
+
+Configurar estas variables en el servicio, sin subir sus valores al repositorio:
+
+- `MONGO_URI`: URI de conexión a la base de datos MongoDB de producción.
+- `JWT_SECRET`: secreto aleatorio y privado para firmar los JWT.
+- `JWT_EXPIRES_IN`: duración del token; por ejemplo, `24h`.
+- `FRONTEND_URL`: `https://e-commerce-muebleria-hermanos-jota-sigma.vercel.app`.
+- `NODE_ENV`: `production`.
+
+Render asigna `PORT` automáticamente. El servidor expone `/api/health` para comprobar su disponibilidad. Asegurarse de que la configuración de red de MongoDB permita la conexión desde el servicio de Render.
+
+### Despliegue manual
+
+- Frontend: desplegar `client` en Vercel usando la configuración indicada arriba.
+- Backend: desplegar `server` en Render con `npm install` como comando de instalación y `npm start` como comando de inicio.
+- Configurar las variables de entorno en los paneles de cada proveedor. Nunca incluir `MONGO_URI` con credenciales ni `JWT_SECRET` en variables `VITE_*`.
